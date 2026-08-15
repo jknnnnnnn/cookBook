@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>♡ Mój Cookbook ♡</title>
+<style>
+:root{--cream:#fff9f3;--paper:#fffdf9;--brown:#503b2d;--rose:#c98270;--rose2:#f3ddd6;--green:#71846b;--line:#ead9cf;--shadow:0 12px 35px rgba(80,59,45,.12)}
+*{box-sizing:border-box;scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 5% 10%,#f5ddd5 0,transparent 22%),radial-gradient(circle at 95% 80%,#e5eadf 0,transparent 25%),var(--cream);color:var(--brown);font-family:Georgia,"Times New Roman",serif;line-height:1.6}
+button,input,textarea,select{font:inherit}
+header{padding:55px 18px 35px;text-align:center}
+.cover{max-width:900px;margin:auto;background:var(--paper);padding:65px 25px;border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow)}
+.kicker{text-transform:uppercase;letter-spacing:5px;color:var(--rose);font:13px Arial,sans-serif}
+h1{font-size:clamp(42px,7vw,78px);line-height:1;margin:15px 0}
+.subtitle{font-size:19px;opacity:.72}
+.container{width:min(1050px,92%);margin:auto}
+section{margin:55px 0}.title{text-align:center;font-size:38px;margin-bottom:28px}
+.toolbar{text-align:center;margin:20px 0 35px}
+button{border:0;border-radius:999px;padding:11px 20px;cursor:pointer;transition:.2s}
+.primary{background:var(--rose);color:white;box-shadow:0 8px 20px rgba(201,130,112,.25)}
+.secondary{background:var(--rose2);color:var(--brown)}.danger{background:#f2d3cd;color:#7b443a}
+button:hover{transform:translateY(-2px)}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:17px}
+.toc a{display:block;background:var(--paper);padding:20px;border-radius:18px;color:var(--brown);text-decoration:none;box-shadow:var(--shadow);border:1px solid var(--line);transition:.2s}
+.toc a:hover{transform:translateY(-4px);background:var(--rose2)}
+.emoji{font-size:30px;display:block}
+.recipe{background:var(--paper);border-radius:26px;padding:clamp(25px,5vw,55px);margin:70px 0;box-shadow:var(--shadow);border:1px solid var(--line);scroll-margin-top:20px}
+.recipe-head{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:25px}
+.recipe h2{font-size:42px;line-height:1.15;margin:7px 0}
+.tag{display:inline-block;background:var(--rose2);color:var(--rose);padding:4px 11px;border-radius:30px;font:12px Arial,sans-serif;text-transform:uppercase;letter-spacing:1px}
+.photo{width:100%;max-height:420px;object-fit:cover;border-radius:18px;margin:0 0 28px}
+.placeholder{background:#f8eee8;border:2px dashed #d9b9ad;border-radius:18px;padding:28px;text-align:center;color:#866f63;margin-bottom:28px}
+.columns{display:grid;grid-template-columns:1fr 1.5fr;gap:45px}
+li{margin:8px 0}.back{color:var(--green);font-weight:bold;text-decoration:none;display:inline-block;margin-top:25px}
+.editrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+footer{text-align:center;padding:55px 20px;opacity:.7}
+.modal{display:none;position:fixed;inset:0;background:rgba(50,35,25,.45);z-index:10;padding:20px;overflow:auto}
+.modal.show{display:flex;align-items:center;justify-content:center}
+.formbox{width:min(700px,100%);background:var(--paper);border-radius:25px;padding:30px;box-shadow:0 25px 70px rgba(0,0,0,.2)}
+.formbox h2{margin-top:0;font-size:32px}
+label{display:block;font-weight:bold;margin:14px 0 6px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:13px;padding:12px;background:#fffaf6;color:var(--brown);outline:none}
+textarea{min-height:120px;resize:vertical}
+.hint{font-size:13px;opacity:.65;font-weight:normal}
+.formactions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+.empty{text-align:center;opacity:.65;padding:20px}.smallnote{text-align:center;font-size:13px;opacity:.65;margin-top:12px}
+@media(max-width:700px){.columns{grid-template-columns:1fr;gap:20px}.recipe h2{font-size:34px}.cover{padding:50px 20px}}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="cover">
+<div class="kicker">moja prywatna kolekcja</div>
+<h1>🍴 Mój Cookbook</h1>
+<div class="subtitle">Przepisy, które warto mieć zawsze pod ręką ♡</div>
+</div>
+</header>
+
+<main class="container">
+<section id="spis">
+<h2 class="title">♡ Spis treści ♡</h2>
+<div class="toolbar">
+<button class="primary" onclick="openForm()">＋ Dodaj nowy przepis</button>
+<div class="smallnote">Przepisy zapisują się automatycznie w tej przeglądarce ♡</div>
+</div>
+<div id="toc" class="toc"></div>
+</section>
+<section id="recipes"></section>
+</main>
+
+<footer>Zrobione z miłością i głodem ♡<br><a class="back" href="#top">↑ Na samą górę</a></footer>
+
+<div class="modal" id="modal">
+<div class="formbox">
+<h2>✨ Dodaj przepis</h2>
+<form id="recipeForm">
+<label>Nazwa przepisu</label>
+<input id="name" required placeholder="np. Lasagne">
+<label>Kategoria</label>
+<input id="category" placeholder="np. obiad, deser, śniadanie">
+<label>Emoji</label>
+<input id="emoji" maxlength="4" value="🍴" placeholder="🍝">
+<label>Krótki opis</label>
+<input id="description" placeholder="np. mój ulubiony przepis">
+<label>Składniki <span class="hint">(każdy składnik w osobnej linii)</span></label>
+<textarea id="ingredients" required placeholder="500 g makaronu&#10;2 pomidory&#10;1 cebula"></textarea>
+<label>Przygotowanie <span class="hint">(każdy krok w osobnej linii)</span></label>
+<textarea id="steps" required placeholder="Ugotuj makaron.&#10;Pokrój warzywa.&#10;Wymieszaj wszystko."></textarea>
+<label>Zdjęcie <span class="hint">(opcjonalne)</span></label>
+<input id="photo" type="file" accept="image/*">
+<div class="formactions">
+<button type="button" class="secondary" onclick="closeForm()">Anuluj</button>
+<button type="submit" class="primary">♡ Dodaj do książki</button>
+</div>
+</form>
+</div>
+</div>
+
+<script>
+const STORAGE_KEY="moj-cookbook-przepisy-v2";
+let recipes=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+
+function esc(s){
+ return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+function idFor(i){return "przepis-"+i}
+function openForm(){document.getElementById("modal").classList.add("show")}
+function closeForm(){document.getElementById("modal").classList.remove("show");document.getElementById("recipeForm").reset();document.getElementById("emoji").value="🍴"}
+
+function render(){
+ const toc=document.getElementById("toc"), out=document.getElementById("recipes");
+ if(!recipes.length){
+  toc.innerHTML='<div class="empty">Twoja książka jest jeszcze pusta — kliknij „Dodaj nowy przepis” ♡</div>';
+  out.innerHTML="";
+  return;
+ }
+ toc.innerHTML=recipes.map((r,i)=>`
+  <a href="#${idFor(i)}"><span class="emoji">${esc(r.emoji||"🍴")}</span><strong>${esc(r.name)}</strong><br>${esc(r.description||r.category||"Pyszny przepis ♡")}</a>
+ `).join("");
+ out.innerHTML=recipes.map((r,i)=>`
+  <article class="recipe" id="${idFor(i)}">
+   <div class="recipe-head">
+    <span class="tag">${esc(r.category||"przepis")}</span>
+    <h2>${esc(r.emoji||"🍴")} ${esc(r.name)}</h2>
+    <p>${esc(r.description||"")}</p>
+   </div>
+   ${r.photo?`<img class="photo" src="${r.photo}" alt="${esc(r.name)}">`:`<div class="placeholder">📷 Tu możesz później dodać zdjęcie tego dania</div>`}
+   <div class="columns">
+    <div><h3>Składniki</h3><ul>${r.ingredients.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div><h3>Przygotowanie</h3><ol>${r.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>
+   </div>
+   <div class="editrow">
+    <button class="danger" onclick="removeRecipe(${i})">Usuń przepis</button>
+    <a class="back" href="#spis">↑ Wróć do spisu</a>
+   </div>
+  </article>
+ `).join("");
+}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(recipes))}
+function removeRecipe(i){
+ if(confirm("Na pewno usunąć ten przepis?")){
+  recipes.splice(i,1);save();render();location.hash="spis";
+ }
+}
+document.getElementById("recipeForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const file=document.getElementById("photo").files[0];
+ const finish=photo=>{
+  recipes.push({
+   name:document.getElementById("name").value.trim(),
+   category:document.getElementById("category").value.trim()||"przepis",
+   emoji:document.getElementById("emoji").value.trim()||"🍴",
+   description:document.getElementById("description").value.trim(),
+   ingredients:document.getElementById("ingredients").value.split("\n").map(x=>x.trim()).filter(Boolean),
+   steps:document.getElementById("steps").value.split("\n").map(x=>x.trim()).filter(Boolean),
+   photo:photo||""
+  });
+  save();render();closeForm();setTimeout(()=>location.hash=idFor(recipes.length-1),50);
+ };
+ if(file){
+  const reader=new FileReader();
+  reader.onload=()=>finish(reader.result);
+  reader.readAsDataURL(file);
+ }else finish("");
+});
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeForm()});
+render();
+</script>
+</body>
+</html>
